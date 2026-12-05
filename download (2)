@@ -1,0 +1,8 @@
+# Las bases prohíben publicar los datos
+data/*.csv
+data/*.xlsx
+mvp/artefactos/
+models/*
+!models/.gitkeep
+__pycache__/
+*.pyc

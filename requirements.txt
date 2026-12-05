@@ -1,0 +1,8 @@
+# Mismas versiones con las que se validó el envío (no actualizar sklearn/pandas/numpy)
+scikit-learn==1.9.1
+pandas==3.0.5
+numpy==2.5.3
+streamlit>=1.40
+plotly>=5.20
+# opcional, solo para el resumen con IA generativa:
+# anthropic
