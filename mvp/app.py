@@ -39,15 +39,19 @@ st.markdown(f"""
   h1, h2, h3 {{color: {TINTA};}}
   [data-testid="stMain"] h2 {{font-size: 2.15rem !important; margin-bottom: 0.45rem !important;}}
   [data-testid="stMain"] h3 {{font-size: 1.7rem !important;}}
-  [data-testid="stSidebar"] {{
-      background: #d1d5db !important; color: #1f2937 !important;
+  [data-testid="stSidebar"] {{background: #d1d5db !important; color: #1f2937 !important;}}
+  [data-testid="stSidebar"][aria-expanded="false"] {{
+      width: 0 !important; min-width: 0 !important; max-width: 0 !important;
+      flex-basis: 0 !important; overflow: hidden !important;
+  }}
+  [data-testid="stSidebar"][aria-expanded="true"] {{
       position: relative !important; z-index: 1 !important; top: auto !important; left: auto !important;
       width: 300px !important; min-width: 0 !important; max-width: 300px !important;
       flex-grow: 0 !important; flex-shrink: 0 !important; flex-basis: 300px !important;
       height: 100vh !important; transform: none !important;
       overflow: hidden !important;
   }}
-  [data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
+  [data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarContent"] {{
       width: 300px !important; min-width: 300px !important; max-width: 300px !important;
       height: 100vh !important; overflow-y: auto !important;
   }}
@@ -132,6 +136,64 @@ st.markdown(f"""
   .nota {{color: #1f2937; font-size: 1.1rem; font-weight: 700; line-height: 1.55; margin-top: -0.3rem;}}
   .chip {{display:inline-block; background:#fef3c7; color:{TINTA}; border-radius:12px;
       padding:3px 11px; font-size:0.95rem; font-weight:600; margin-right:6px;}}
+  @media (max-width: 760px) {{
+    [data-testid="stAppViewContainer"] {{flex-direction:column !important;}}
+    .block-container {{padding:1.35rem 0.8rem 1rem !important;}}
+    [data-testid="stSidebar"][aria-expanded="true"] {{
+        position:relative !important; width:100% !important; min-width:0 !important;
+        max-width:100% !important; flex:0 0 auto !important; height:auto !important;
+        overflow:visible !important;
+    }}
+    [data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarContent"] {{
+        width:100% !important; min-width:0 !important; max-width:100% !important;
+        height:auto !important; max-height:none !important; overflow:visible !important;
+    }}
+    [data-testid="stSidebar"] [role="radiogroup"][aria-label="Sección"] {{
+        display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        flex:0 0 100% !important; width:100% !important; margin-left:0 !important; gap:6px !important;
+    }}
+    [data-testid="stSidebar"] [role="radiogroup"][aria-label="Sección"] label {{
+        width:100% !important; min-height:52px !important; margin:0 !important;
+        padding:8px 10px !important; font-size:1.05rem !important;
+    }}
+    [data-testid="stSidebar"] [role="radiogroup"][aria-label="Sección"] label p {{
+        font-size:1.05rem !important; line-height:1.2 !important;
+    }}
+    [data-testid="stMain"] {{width:100% !important; min-width:0 !important;}}
+    [data-testid="stMain"] h2 {{font-size:1.6rem !important;}}
+    [data-testid="stMain"] h3 {{font-size:1.3rem !important;}}
+    [data-testid="stMain"] [data-testid="stMarkdownContainer"] p {{
+        font-size:1rem !important; line-height:1.5 !important;
+    }}
+    [data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+    [data-testid="stMain"] [role="radiogroup"] label p {{
+        font-size:1.05rem !important; line-height:1.35 !important;
+    }}
+    [data-testid="stMetric"] {{padding:0.6rem 0.75rem !important;}}
+    [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {{
+        font-size:1.8rem !important;
+    }}
+    [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {{
+        font-size:1rem !important;
+    }}
+    [data-testid="stMain"] [role="tab"] {{font-size:1rem !important;}}
+    [data-testid="stHorizontalBlock"] {{
+        flex-wrap:wrap !important; gap:0.7rem !important;
+    }}
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {{
+        flex:1 1 100% !important; width:100% !important; min-width:100% !important;
+    }}
+    [data-testid="stDataFrame"] [role="gridcell"],
+    [data-testid="stDataFrame"] [role="columnheader"] {{font-size:0.95rem !important;}}
+    [data-testid="stPlotlyChart"] .xtick text,
+    [data-testid="stPlotlyChart"] .ytick text,
+    [data-testid="stPlotlyChart"] .legend text,
+    [data-testid="stPlotlyChart"] .g-xtitle text,
+    [data-testid="stPlotlyChart"] .g-ytitle text {{font-size:12px !important;}}
+    [data-testid="stPlotlyChart"] .matrix-tasa {{font-size:18px !important;}}
+    [data-testid="stPlotlyChart"] .matrix-perfil {{font-size:13px !important;}}
+    [data-testid="stPlotlyChart"] .matrix-creditos {{display:none !important;}}
+  }}
 </style>""", unsafe_allow_html=True)
  
  
@@ -250,13 +312,13 @@ def matriz(perf, alto):
     n = perf.N_CLIENTES.to_numpy(dtype=float).reshape(4, 5)
     cr = perf.CREDITOS_ESPERADOS.to_numpy(dtype=float).reshape(4, 5)
     txt = [[
-        f"<b><span style='font-size:23px;color:"
+        f"<b><span class='matrix-tasa' style='font-size:23px;color:"
         f"{'#ffffff' if z[i, j] >= 0.25 else TINTA}'>"
         f"{z[i, j]:.1%}</span></b><br>"
-        f"<b><span style='font-size:17px;color:"
+        f"<b><span class='matrix-perfil' style='font-size:17px;color:"
         f"{'#ffffff' if z[i, j] >= 0.25 else TINTA}'>"
         f"{ids[i, j]}</span></b><br>"
-        f"<b><span style='font-size:17px;color:"
+        f"<b><span class='matrix-creditos' style='font-size:17px;color:"
         f"{'#ffffff' if z[i, j] >= 0.25 else TINTA}'>"
         f"{cr[i, j]:,.0f} créd.</span></b>"
         for j in range(5)] for i in range(4)]
